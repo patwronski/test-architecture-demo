@@ -1,7 +1,8 @@
 import { env } from '@config';
-import { expect, test as setup } from '@playwright/test';
+import { expect, test as setup } from '@fixtures';
 
-// Serial: if the guard fails, the reset must not wipe whatever server is listening.
+// Serial: if the guard fails, the reset must not wipe whatever server is listening,
+// and the smoke check must not run while the reset is still rewriting the data.
 setup.describe.configure({ mode: 'serial' });
 
 const syntheticHeaders = env.syntheticToken ? { 'X-Synthetic-Token': env.syntheticToken } : undefined;
@@ -22,4 +23,19 @@ setup('restore base database', async ({ request }) => {
   const response = await request.post('/api/debug/database/restore-base');
 
   expect(response.status()).toBe(200);
+});
+
+// Every API and E2E test starts by registering users through these endpoints. If they are down,
+// one clear failure here is better than every suite failing in its own setup.
+setup('core API answers: register, sign in, profile, account', { tag: '@smoke' }, async ({ api, users }) => {
+  const farmer = await users.create();
+
+  const login = await api.auth.login({ email: farmer.email, password: farmer.password });
+  expect(login.status).toBe(200);
+
+  const profile = await farmer.api.users.profile().data();
+  expect(profile.email).toBe(farmer.email);
+
+  const account = await farmer.api.financial.account().data();
+  expect(account.balance).toBe(0);
 });
