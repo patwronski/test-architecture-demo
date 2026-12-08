@@ -5,7 +5,7 @@ import { App } from '@ui/app.ts';
 
 type UiFixtures = {
   app: App;
-  signIn: (user: TestUser) => Promise<void>;
+  signIn: (user: Pick<TestUser, 'id' | 'token' | 'displayedName'>) => Promise<void>;
 };
 
 export const test = base.extend<UiFixtures>({

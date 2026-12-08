@@ -9,9 +9,12 @@ const browsers = env.crossBrowser
 
 const gate = env.visualGate ? ['visual-chromium'] : [];
 
+// Mocked and visual tests render fixed data, so the clock's timezone must not depend on the machine.
+const fixedTimezone = { timezoneId: 'UTC' };
+
 const uiProjects = Object.entries(browsers).flatMap(([browser, device]): Project[] => [
   { name: `e2e-${browser}`, testDir: 'tests/e2e', use: device, dependencies: ['setup', ...gate] },
-  { name: `mocked-${browser}`, testDir: 'tests/mocked', use: device, dependencies: gate },
+  { name: `mocked-${browser}`, testDir: 'tests/mocked', use: { ...device, ...fixedTimezone }, dependencies: gate },
 ]);
 
 export default defineConfig({
@@ -21,6 +24,13 @@ export default defineConfig({
   workers: isCI ? 4 : undefined,
   globalTimeout: isCI ? 20 * 60_000 : undefined,
   reporter: isCI ? [['dot'], ['github'], ['blob']] : [['list'], ['html', { open: 'never' }]],
+  updateSnapshots: isCI ? 'none' : 'missing',
+
+  expect: {
+    // ARIA snapshots read the same on every OS; screenshots are stored per platform and only Linux ones are committed.
+    toMatchAriaSnapshot: { pathTemplate: '{testDir}/__aria__/{testFileName}/{arg}{ext}' },
+    toHaveScreenshot: { pathTemplate: '{testDir}/__screenshots__/{platform}/{testFileName}/{arg}{ext}' },
+  },
 
   use: {
     baseURL: env.baseUrl,
@@ -31,7 +41,9 @@ export default defineConfig({
 
   projects: [
     { name: 'setup', testDir: 'tests/setup', testMatch: '*.setup.ts' },
-    ...(env.visualGate ? [{ name: 'visual-chromium', testDir: 'tests/visual', use: devices['Desktop Chrome'] }] : []),
+    ...(env.visualGate
+      ? [{ name: 'visual-chromium', testDir: 'tests/visual', use: { ...devices['Desktop Chrome'], ...fixedTimezone } }]
+      : []),
     { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
     ...uiProjects,
   ],

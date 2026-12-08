@@ -1,4 +1,5 @@
 import { type Page, test } from '@playwright/test';
+import { Footer } from './components/footer.ts';
 import { Navbar } from './components/navbar.ts';
 import { Notifications } from './components/notifications.ts';
 import type { AppPage, PageType } from './pages/app-page.ts';
@@ -7,10 +8,12 @@ import type { AppPage, PageType } from './pages/app-page.ts';
 export class App {
   readonly navbar: Navbar;
   readonly notifications: Notifications;
+  readonly footer: Footer;
 
   constructor(readonly page: Page) {
     this.navbar = new Navbar(page.locator('nav.navbar'));
     this.notifications = new Notifications(page.locator('.notifications-container'));
+    this.footer = new Footer(page.locator('footer.footer'));
   }
 
   open<T extends AppPage>(target: PageType<T>): Promise<T> {

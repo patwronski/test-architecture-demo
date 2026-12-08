@@ -32,6 +32,14 @@ export const statistics = z.object({
   monthlyStats: z.record(z.string(), z.unknown()),
 });
 
+export const transactionPage = z.object({
+  transactions: z.array(transaction),
+  total: z.number().int(),
+  limit: z.number().int(),
+  offset: z.number().int(),
+  hasMore: z.boolean(),
+});
+
 export const accountResponse = z.object({ account }).transform((body) => body.account);
 export const statisticsResponse = z.object({ statistics }).transform((body) => body.statistics);
 export const transactionResponse = z.object({ transaction }).transform((body) => body.transaction);

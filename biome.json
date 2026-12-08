@@ -69,14 +69,16 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@playwright/test"],
-                    "message": "Tests import test and expect from @fixtures."
-                  },
-                  {
                     "group": ["**/src/**"],
                     "message": "Use the path aliases (@api, @data, @fixtures, ...)."
                   }
-                ]
+                ],
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test", "expect"],
+                    "message": "Tests import test and expect from @fixtures."
+                  }
+                }
               }
             }
           }
@@ -175,6 +177,26 @@
                       "**/fixtures/**"
                     ],
                     "message": "Page objects and components only know the UI."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/mocks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@data/*", "@ui/*", "@fixtures", "**/data/**", "**/ui/**", "**/fixtures/**"],
+                    "message": "Mocks build on the API contracts only."
                   }
                 ]
               }
