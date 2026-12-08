@@ -24,7 +24,9 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
-    "sut:start": "cross-env NODE_ENV=test npm --prefix app/rolnopol start"
+    "sut:start": "cross-env NODE_ENV=test npm --prefix app/rolnopol start",
+    "report": "allure generate allure-results --clean && allure open",
+    "report:playwright": "playwright show-report"
   },
   "lint-staged": {
     "*.{ts,js,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched",
@@ -36,6 +38,8 @@
     "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.65.2",
     "@types/node": "22.20.7",
+    "allure": "3.33.0",
+    "allure-playwright": "3.16.0",
     "cross-env": "10.1.0",
     "eslint": "10.16.0",
     "eslint-plugin-playwright": "2.12.2",
@@ -49,5 +53,10 @@
     "dotenv": "18.0.10",
     "zod": "4.6.7"
   },
-  "packageManager": "npm@11.16.0"
+  "packageManager": "npm@11.16.0",
+  "overrides": {
+    "allure": {
+      "glob": "15.0.3"
+    }
+  }
 }

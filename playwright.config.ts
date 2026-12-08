@@ -1,4 +1,4 @@
-import { defineConfig, devices, type Project } from '@playwright/test';
+import { defineConfig, devices, type Project, type ReporterDescription } from '@playwright/test';
 import { env } from './config/env.ts';
 
 const isCI = Boolean(process.env.CI);
@@ -6,6 +6,19 @@ const isCI = Boolean(process.env.CI);
 const browsers = env.crossBrowser
   ? { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] }
   : { chromium: devices['Desktop Chrome'] };
+
+const allure: ReporterDescription = [
+  'allure-playwright',
+  {
+    resultsDir: 'allure-results',
+    environmentInfo: {
+      environment: env.name,
+      'base url': env.baseUrl,
+      'run id': env.runId,
+      FAKER_SEED: String(env.fakerSeed),
+    },
+  },
+];
 
 const gate = env.visualGate ? ['visual-chromium'] : [];
 
@@ -23,7 +36,8 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   workers: isCI ? 4 : undefined,
   globalTimeout: isCI ? 20 * 60_000 : undefined,
-  reporter: isCI ? [['dot'], ['github'], ['blob']] : [['list'], ['html', { open: 'never' }]],
+  reporter: isCI ? [['dot'], ['github'], ['blob'], allure] : [['list'], ['html', { open: 'never' }], allure],
+  globalSetup: './config/global-setup.ts',
   updateSnapshots: isCI ? 'none' : 'missing',
 
   expect: {
