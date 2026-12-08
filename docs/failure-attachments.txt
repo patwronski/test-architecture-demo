@@ -1,0 +1,45 @@
+Failure attachments: what a failed test leaves behind
+
+What is attached
+- UI tests (E2E, mocked, visual), configured in playwright.config.ts:
+  - screenshot: 'only-on-failure'  -> the page at the moment the test failed
+  - video: 'retain-on-failure'     -> recorded for every test, kept only when it fails
+  - trace: locally on every failure ('retain-on-failure'); in CI on the first retry ('on-first-retry'),
+    because a failing test is retried there and recording every attempt would slow every run
+  - error context: the page's accessibility tree at the moment of failure
+- Visual regression: expected, actual and diff images for every screenshot that does not match. In CI the
+  visual-gate job also uploads them as the "visual-diffs" artifact when it fails.
+- API tests: no browser, so no screenshot. The evidence is the failure message: the endpoint, the HTTP status,
+  and either the response body or the exact field that broke its contract (zod error), plus the assertion
+  diff (expected vs received).
+- Mocked tests: additionally a "blocked requests" attachment listing every call the mocks stopped.
+
+Where to find them
+- Playwright report (published at /playwright on GitHub Pages): open a failed test; screenshot, video and trace
+  are at the bottom. The trace opens in Playwright's trace viewer (DOM snapshots, network, console per step).
+- Allure report (published at the root of GitHub Pages): open a failed test; the same files are under
+  attachments, and the trace opens in Allure's built-in trace viewer.
+- Both reports are merged from every CI job, so attachments from all shards and jobs end up in one place.
+
+The failure-demo tests
+- tests/failure-demo holds three tests that fail on purpose, so the published reports always contain a real
+  example of each kind of failure:
+  - api.spec.ts: "a new account is opened in euro". The account currency is ROL, so the assertion diff
+    shows expected "EUR", received "ROL". No screenshot, as for every API test.
+  - e2e.spec.ts: "the navbar greets a returning farmer". The navbar says "Welcome, <name>", not
+    "Welcome back, <name>", so the test fails on the profile page with a screenshot, video and trace.
+  - visual.spec.ts: "the login button changed colour". It renders the login page exactly like the visual gate,
+    paints the login button red to simulate a CSS regression, and compares the page with a copy of the real
+    login baseline, so the report shows expected, actual and diff images. Linux only, like every pixel check.
+- They form their own project (failure-demo) that exists only with FAILURE_DEMO=true, so npm test and the
+  normal suites never run them. Locally: npm run test:failure-demo.
+- In CI they run in a separate "failure-demo" job with continue-on-error: the job is red, the pipeline stays
+  green, and the results are merged into the published reports under their own failure-demo group. The
+  recruiter flow's result comment mentions them, so nobody mistakes them for real failures.
+- The project allows one retry, because CI records the trace on the first retry.
+
+How it was verified
+- Locally a deliberately failing UI test produced a screenshot, video, trace and error context in both the
+  Playwright report and the Allure results.
+- The failure-demo API and E2E tests fail locally with the expected messages and attachments; the visual demo is
+  skipped on macOS and runs in CI.

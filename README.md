@@ -130,6 +130,7 @@ An invalid value stops the run with a message, for example `✖ Invalid URL → 
 | `npm run check` | types, formatting, lint, layer boundaries |
 | `npm run fix` | automatic formatting and lint fixes |
 | `npm run sut:setup` / `sut:start` | prepare the app / run it with visible logs |
+| `npm run test:failure-demo` | three tests that fail on purpose, to show what a failure leaves in the reports |
 
 ## Running
 
@@ -146,7 +147,8 @@ An invalid value stops the run with a message, for example `✖ Invalid URL → 
 ```
 quality ──┬─► visual-gate ──┬─► ui (2 shards) ──┐
           │                 └─► burn-in (PR)    ├─► report ─► pages (main)
-          └─► api ──────────────────────────────┘
+          ├─► api ──────────────────────────────┤
+          └─► failure-demo ─────────────────────┘
 ```
 
 - **quality**: `npm run check`, and the Playwright image matches the installed version.
@@ -154,6 +156,7 @@ quality ──┬─► visual-gate ──┬─► ui (2 shards) ──┐
 - **api**: API tests, alongside the gate.
 - **ui**: E2E and mocked tests on 2 shards, each with its own app; Firefox and WebKit too, nightly.
 - **burn-in** (PRs): tests changed in the PR, 5 repetitions without retries; a flaky test fails the job.
+- **failure-demo**: three tests that fail on purpose (API, E2E, visual), so the reports always contain an example failure with its evidence; the job is red, the pipeline stays green.
 - **report**: one Playwright report and one Allure report from all jobs; published to GitHub Pages on `main`.
 
 **Run the test suite** (`run-tests.yml`) runs this same pipeline on request: from the issue form linked at the top of this README (anyone with a GitHub account), or with **Run workflow** for maintainers. It posts the live run and the result in the issue. It only ever runs the code on `main`, and each job gets only the permissions it needs.
@@ -164,6 +167,8 @@ Once, after the first push: Settings → Pages → Source: **GitHub Actions**, t
 
 - **Allure**: what was tested and with what result. Steps are named from the user's point of view (`create user with 300 ROL` → `OfferCard: buy` → `ConfirmationModal: confirm`). The metadata includes `FAKER_SEED`, which reproduces the data of a failed run.
 - **Playwright**: why a test failed; traces with DOM, network and console for failed and retried tests.
+
+A failed UI test carries a screenshot, a video and a trace; a visual failure also carries expected, actual and diff images; an API failure shows the endpoint, status and the exact field or value that differed. The `failure-demo` group in both reports shows one real example of each ([details](docs/failure-attachments.txt)).
 
 ## How to add
 
@@ -342,6 +347,7 @@ Błędna wartość zatrzymuje uruchomienie z komunikatem, np. `✖ Invalid URL �
 | `npm run check` | typy, formatowanie, lint, granice warstw |
 | `npm run fix` | automatyczne poprawki formatowania i lintu |
 | `npm run sut:setup` / `sut:start` | przygotowanie aplikacji / uruchomienie jej z widocznymi logami |
+| `npm run test:failure-demo` | trzy celowo nieudane testy, pokazujące, co zostawia błąd w raportach |
 
 ## Uruchamianie
 
@@ -358,7 +364,8 @@ Błędna wartość zatrzymuje uruchomienie z komunikatem, np. `✖ Invalid URL �
 ```
 quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
           │                 └─► burn-in (PR)    ├─► report ─► pages (main)
-          └─► api ──────────────────────────────┘
+          ├─► api ──────────────────────────────┤
+          └─► failure-demo ─────────────────────┘
 ```
 
 - **quality**: `npm run check` i zgodność obrazu Playwrighta z zainstalowaną wersją.
@@ -366,6 +373,7 @@ quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
 - **api**: testy API, równolegle z bramką.
 - **ui**: testy E2E i na mockach w 2 shardach, każdy z własną aplikacją; nocą także Firefox i WebKit.
 - **burn-in** (PR): testy zmienione w PR, 5 powtórzeń bez ponowień, niestabilny test przerywa zadanie.
+- **failure-demo**: trzy celowo nieudane testy (API, E2E, wizualny), żeby raporty zawsze zawierały przykład błędu z jego dowodami; zadanie jest czerwone, potok pozostaje zielony.
 - **report**: jeden raport Playwrighta i jeden Allure ze wszystkich zadań; na `main` publikacja na GitHub Pages.
 
 **Run the test suite** (`run-tests.yml`) uruchamia ten sam potok na żądanie: przez formularz zgłoszenia podlinkowany na początku README (każdy z kontem na GitHubie) albo przyciskiem **Run workflow** dla opiekunów repozytorium. Link do uruchomienia i wynik trafiają do zgłoszenia. Workflow uruchamia wyłącznie kod z `main`, a każde zadanie dostaje tylko potrzebne uprawnienia.
@@ -376,6 +384,8 @@ Jednorazowo po pierwszym pushu: Settings → Pages → Source: **GitHub Actions*
 
 - **Allure**: co zostało przetestowane i z jakim wynikiem. Kroki mają nazwy z perspektywy użytkownika (`create user with 300 ROL` → `OfferCard: buy` → `ConfirmationModal: confirm`). W metadanych jest `FAKER_SEED`, który odtwarza dane nieudanego uruchomienia.
 - **Playwright**: dlaczego test nie przeszedł; ślady z DOM, siecią i konsolą dla testów nieudanych i ponawianych.
+
+Nieudany test UI ma zrzut ekranu, nagranie wideo i ślad; błąd wizualny dodatkowo obrazy oczekiwany, aktualny i różnicę; błąd API pokazuje endpoint, status oraz dokładne pole lub wartość, która się nie zgadza. Grupa `failure-demo` w obu raportach zawiera po jednym prawdziwym przykładzie ([szczegóły](docs/failure-attachments.txt), po angielsku).
 
 ## Jak dodać
 

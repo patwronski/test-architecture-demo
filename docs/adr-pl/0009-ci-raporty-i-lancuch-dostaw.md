@@ -13,13 +13,15 @@ Framework testowy działa w CI z dostępem do sekretów i potoku wdrożeń, wię
 ```
 quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
           │                 └─► burn-in (PR)    ├─► report ─► pages (main)
-          └─► api ──────────────────────────────┘
+          ├─► api ──────────────────────────────┤
+          └─► failure-demo ─────────────────────┘
 ```
 
 - `quality`: `npm run check` oraz kontrola, czy obraz `mcr.microsoft.com/playwright:vX` zgadza się z zainstalowanym `@playwright/test` (Dependabot nie aktualizuje tagów obrazów w workflow).
 - Zadania z przeglądarką działają w oficjalnym obrazie Playwrighta; wspólne kroki są w akcjach złożonych `.github/actions/setup` i `upload-results`.
 - `report` łączy raporty wszystkich zadań (każde zapisuje pod własną nazwą, `PLAYWRIGHT_BLOB_OUTPUT_NAME`), również gdy część zadań padła; na `main` publikuje je na GitHub Pages. Łączenie używa `playwright.merge.config.ts`, bo zadania w kontenerze (`/__w/...`) i na zwykłym runnerze (`/home/runner/...`) zapisują różne ścieżki bezwzględne.
 - `run-tests.yml` uruchamia ten sam potok (`ci.yml` jako workflow wielokrotnego użytku) na żądanie osoby spoza repozytorium: przez formularz zgłoszenia, bo przycisk „Run workflow” wymaga uprawnień do zapisu. Link do uruchomienia i wynik trafiają do zgłoszenia, które jest potem zamykane. Workflow uruchamia tylko kod z `main`, nie przekazuje treści zgłoszenia do powłoki, a każde zadanie ma minimalne uprawnienia; uruchomienia ustawiają się w kolejce.
+- `failure-demo` uruchamia trzy celowo nieudane testy (API, E2E, wizualny) z `continue-on-error`: zadanie jest czerwone, potok zielony, a opublikowane raporty zawsze zawierają przykład błędu ze zrzutem ekranu, nagraniem, śladem i diffem wizualnym. Projekt istnieje tylko przy `FAILURE_DEMO=true`, więc `npm test` nigdy go nie uruchamia.
 - `update-visual-baselines.yml` (ręczny) generuje wzorce zrzutów w tym samym obrazie, commituje je i uruchamia CI przez `workflow_dispatch` (commit wypchnięty tokenem `GITHUB_TOKEN` sam nie uruchamia innych workflow).
 
 **Raporty**:
