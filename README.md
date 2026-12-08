@@ -2,6 +2,8 @@
 
 # Rolnopol: test automation framework
 
+**Latest test report:** https://patwronski.github.io/test-architecture-demo/ (updated by every run on `main`)
+
 ## Run the tests yourself
 
 1. Open **[Run the test suite](https://github.com/patwronski/test-architecture-demo/issues/new?template=run-tests.yml)** and press **Create**. You only need to be signed in to GitHub.
@@ -220,6 +222,8 @@ Described, without an automated test:
 <a id="wersja-polska"></a>
 
 # Rolnopol: framework testów automatycznych
+
+**Najnowszy raport z testów:** https://patwronski.github.io/test-architecture-demo/ (aktualizowany przy każdym uruchomieniu na `main`)
 
 ## Uruchom testy samodzielnie
 
