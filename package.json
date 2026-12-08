@@ -26,7 +26,8 @@
     "test:ui": "playwright test --ui",
     "sut:start": "cross-env NODE_ENV=test npm --prefix app/rolnopol start",
     "report": "allure generate allure-results --clean && allure open",
-    "report:playwright": "playwright show-report"
+    "report:playwright": "playwright show-report",
+    "test:failure-demo": "cross-env FAILURE_DEMO=true playwright test --project=failure-demo"
   },
   "lint-staged": {
     "*.{ts,js,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched",

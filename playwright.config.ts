@@ -60,6 +60,19 @@ export default defineConfig({
       : []),
     { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
     ...uiProjects,
+    // Fails on purpose to show screenshots, videos, traces and diffs in the reports; never part of `npm test`.
+    // One retry, because CI records the trace on the first retry.
+    ...(env.failureDemo
+      ? [
+          {
+            name: 'failure-demo',
+            testDir: 'tests/failure-demo',
+            retries: 1,
+            use: { ...devices['Desktop Chrome'], ...fixedTimezone },
+            dependencies: ['setup'],
+          },
+        ]
+      : []),
   ],
 
   webServer: env.startSut

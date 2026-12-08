@@ -28,6 +28,7 @@ const schema = z
     FAKER_SEED: z.coerce.number().int(),
     CROSS_BROWSER: flag.default(false),
     VISUAL_GATE: flag.default(true),
+    FAILURE_DEMO: flag.default(false),
   })
   .refine((vars) => vars.START_SUT || vars.BASE_URL, {
     path: ['BASE_URL'],
@@ -57,4 +58,5 @@ export const env = {
   fakerSeed: vars.FAKER_SEED,
   crossBrowser: vars.CROSS_BROWSER,
   visualGate: vars.VISUAL_GATE,
+  failureDemo: vars.FAILURE_DEMO,
 } as const;
