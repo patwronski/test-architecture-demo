@@ -1,0 +1,14 @@
+node_modules/
+
+.env
+config/environments/*.local.env
+
+test-results/
+playwright-report/
+blob-report/
+all-blob-reports/
+allure-results/
+allure-report/
+
+tests/visual/__screenshots__/*
+!tests/visual/__screenshots__/linux/
