@@ -1,0 +1,4 @@
+[submodule "app/rolnopol"]
+	path = app/rolnopol
+	url = https://github.com/jaktestowac/rolnopol.git
+	ignore = dirty

@@ -1,0 +1,42 @@
+{
+  "name": "rolnopol-test-architecture-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + TypeScript test framework for the Rolnopol application",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint . && eslint .",
+    "format": "biome format --write .",
+    "fix": "biome check --write . && eslint --fix .",
+    "check": "tsc --noEmit && biome ci . && eslint ."
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched",
+    "*.ts": "eslint --max-warnings=0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "cross-env": "10.1.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0",
+    "dotenv": "18.0.10",
+    "zod": "4.6.7"
+  },
+  "packageManager": "npm@11.16.0"
+}
