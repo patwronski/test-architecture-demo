@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     env:
       PLAYWRIGHT_BLOB_OUTPUT_NAME: report-ui-${{ matrix.shard }}.zip
     steps:
@@ -105,7 +105,7 @@ jobs:
           submodules: true
       - uses: ./.github/actions/setup
       # Every shard starts its own Rolnopol, so no database is shared between shards.
-      - run: npx playwright test --project="e2e-*" --project="mocked-*" --shard=${{ matrix.shard }}/4
+      - run: npx playwright test --project="e2e-*" --project="mocked-*" --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: ./.github/actions/upload-results
         if: ${{ !cancelled() }}
         with:
