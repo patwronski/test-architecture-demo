@@ -12,6 +12,12 @@ on:
         description: Also run the UI suites on Firefox and WebKit
         type: boolean
         default: false
+  # Lets run-tests.yml start exactly this suite on request from outside the repository.
+  workflow_call:
+    inputs:
+      cross-browser:
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

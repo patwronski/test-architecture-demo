@@ -1,0 +1,69 @@
+name: Run the test suite
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+
+# Anyone with a GitHub account can start this through the issue form linked in the README. It only ever runs
+# the code on main, never reads the issue text into a shell, and each job gets only the permissions it needs.
+permissions: {}
+
+concurrency:
+  group: run-tests
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.body, 'Run the full test suite')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Link the live run in the issue
+        if: github.event_name == 'issues'
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "The test suite has started. Watch it live: $RUN_URL
+
+          It takes a few minutes. The result and links to the reports will be posted here when it finishes."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  suite:
+    needs: start
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+  result:
+    needs: [start, suite]
+    if: always() && github.event_name == 'issues' && needs.start.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Post the result and close the issue
+        run: |
+          if [ "$RESULT" = "success" ]; then
+            outcome="All tests passed."
+          else
+            outcome="The run finished with failures. The reports below show which tests failed and why."
+          fi
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$outcome
+
+          - Run with every job and its logs: $RUN_URL
+          - Allure report: $PAGES_URL
+          - Playwright report with traces: ${PAGES_URL}playwright/"
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason completed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.suite.result }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/

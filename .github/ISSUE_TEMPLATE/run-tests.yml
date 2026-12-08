@@ -1,0 +1,17 @@
+name: Run the test suite
+description: Starts the full test suite in GitHub Actions and posts the result in this issue.
+title: Run the test suite
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Press **Create** below. The full test suite (API, end-to-end, mocked frontend and visual checks) starts in GitHub Actions on the latest version of `main`.
+
+        Within a minute a comment with a link to the live run appears in this issue. When the run finishes, the result and links to the reports are posted and the issue is closed.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: Run the full test suite
+          required: true
