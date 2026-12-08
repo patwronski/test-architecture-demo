@@ -4,6 +4,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: chore
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1, and the runtime is Node 22: both majors move deliberately.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     groups:
       playwright:
         patterns: ["@playwright/test", "allure*"]
@@ -17,3 +25,5 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+    commit-message:
+      prefix: ci

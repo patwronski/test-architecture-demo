@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/node_modules", "!app", "!**/*.md"]
+    "includes": ["**", "!**/node_modules", "!app", "!**/*.md", "!**/__aria__"]
   },
   "formatter": {
     "indentStyle": "space",

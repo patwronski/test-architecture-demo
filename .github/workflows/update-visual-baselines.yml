@@ -16,20 +16,37 @@ jobs:
     timeout-minutes: 15
     # The same image the visual gate runs in, so fonts and rendering match exactly.
     container: mcr.microsoft.com/playwright:v1.65.2-noble
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
       - uses: ./.github/actions/setup
-      - run: npx playwright test --project=visual-chromium --update-snapshots=all
+      - run: npx playwright test --project=visual-chromium --update-snapshots=changed
       - name: Commit changed baselines
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests/visual
           if git diff --cached --quiet; then
             echo "Baselines are up to date"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore: update visual baselines"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # A push made with GITHUB_TOKEN does not start other workflows; a workflow_dispatch does.
+  run-ci:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

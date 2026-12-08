@@ -151,7 +151,7 @@ jobs:
           path: allure-results
           merge-multiple: true
       - name: Merge Playwright reports
-        run: npx playwright merge-reports --reporter=html,junit all-blob-reports
+        run: npx playwright merge-reports -c playwright.merge.config.ts --reporter=html,junit all-blob-reports
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/junit.xml
       - run: npx allure generate allure-results --output site

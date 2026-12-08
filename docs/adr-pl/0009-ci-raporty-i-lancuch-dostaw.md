@@ -18,8 +18,8 @@ quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
 
 - `quality`: `npm run check` oraz kontrola, czy obraz `mcr.microsoft.com/playwright:vX` zgadza się z zainstalowanym `@playwright/test` (Dependabot nie aktualizuje tagów obrazów w workflow).
 - Zadania z przeglądarką działają w oficjalnym obrazie Playwrighta; wspólne kroki są w akcjach złożonych `.github/actions/setup` i `upload-results`.
-- `report` łączy raporty wszystkich zadań (każde zapisuje pod własną nazwą, `PLAYWRIGHT_BLOB_OUTPUT_NAME`), również gdy część zadań padła; na `main` publikuje je na GitHub Pages.
-- `update-visual-baselines.yml` (ręczny) generuje wzorce zrzutów w tym samym obrazie i commituje je.
+- `report` łączy raporty wszystkich zadań (każde zapisuje pod własną nazwą, `PLAYWRIGHT_BLOB_OUTPUT_NAME`), również gdy część zadań padła; na `main` publikuje je na GitHub Pages. Łączenie używa `playwright.merge.config.ts`, bo zadania w kontenerze (`/__w/...`) i na zwykłym runnerze (`/home/runner/...`) zapisują różne ścieżki bezwzględne.
+- `update-visual-baselines.yml` (ręczny) generuje wzorce zrzutów w tym samym obrazie, commituje je i uruchamia CI przez `workflow_dispatch` (commit wypchnięty tokenem `GITHUB_TOKEN` sam nie uruchamia innych workflow).
 
 **Raporty**:
 - **Allure 3**: raport do czytania; grupowanie projekt → plik → blok, nazwane kroki, tagi, notatki o znanych błędach, metadane uruchomienia (środowisko, URL, `run id`, `FAKER_SEED`). Etykiety `host` i `thread` ukryte.
@@ -28,7 +28,7 @@ quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
 
 **Łańcuch dostaw**:
 - akcje GitHuba przypięte do pełnych SHA z wersją w komentarzu;
-- Dependabot dla npm (grupy: playwright + allure, reszta narzędzi) i akcji, łącznie z akcjami złożonymi;
+- Dependabot dla npm (grupy: playwright + allure, reszta narzędzi) i akcji, łącznie z akcjami złożonymi; główne wersje `typescript` (ograniczenie `typescript-eslint`) i `@types/node` (środowisko Node 22) są pomijane i aktualizowane świadomie;
 - minimalne uprawnienia: domyślnie `contents: read`, zapis tylko tam, gdzie potrzebny (Pages, workflow wzorców);
 - `npm audit` bez podatności: przejściowy `glob` z pakietu `allure` podniesiony nadpisaniem `overrides` do wersji z poprawką.
 
