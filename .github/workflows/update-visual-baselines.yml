@@ -1,0 +1,35 @@
+name: Update visual baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  HUSKY: 0
+  VISUAL_GATE: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The same image the visual gate runs in, so fonts and rendering match exactly.
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup
+      - run: npx playwright test --project=visual-chromium --update-snapshots=all
+      - name: Commit changed baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual
+          if git diff --cached --quiet; then
+            echo "Baselines are up to date"
+          else
+            git commit -m "chore: update visual baselines"
+            git push
+          fi

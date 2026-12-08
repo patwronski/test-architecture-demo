@@ -1,0 +1,21 @@
+name: Upload results
+description: Blob report and Allure results of one job, merged later by the report job
+
+inputs:
+  name:
+    description: Job name used in the artifact names
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: blob-${{ inputs.name }}
+        path: blob-report
+        retention-days: 1
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: allure-${{ inputs.name }}
+        path: allure-results
+        retention-days: 1

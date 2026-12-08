@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      cross-browser:
+        description: Also run the UI suites on Firefox and WebKit
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0
+  CROSS_BROWSER: ${{ github.event_name == 'schedule' || inputs.cross-browser == true }}
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Playwright container matches the installed Playwright
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          for workflow in .github/workflows/*.yml; do
+            if grep -q 'mcr.microsoft.com/playwright:' "$workflow" && ! grep -q "playwright:v$version-" "$workflow"; then
+              echo "::error file=$workflow::Playwright image does not match @playwright/test $version"
+              exit 1
+            fi
+          done
+
+  visual-gate:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    env:
+      VISUAL_GATE: true
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-visual-gate.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup
+      - run: npx playwright test --project=visual-chromium
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: visual-diffs
+          path: test-results
+          retention-days: 14
+      - uses: ./.github/actions/upload-results
+        if: ${{ !cancelled() }}
+        with:
+          name: visual-gate
+
+  api:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-api.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup
+      - run: npx playwright test --project=api
+      - uses: ./.github/actions/upload-results
+        if: ${{ !cancelled() }}
+        with:
+          name: api
+
+  ui:
+    needs: visual-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-ui-${{ matrix.shard }}.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup
+      # Every shard starts its own Rolnopol, so no database is shared between shards.
+      - run: npx playwright test --project="e2e-*" --project="mocked-*" --shard=${{ matrix.shard }}/4
+      - uses: ./.github/actions/upload-results
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-${{ matrix.shard }}
+
+  burn-in:
+    if: github.event_name == 'pull_request'
+    needs: visual-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Repeat the tests this pull request touches
+        run: >
+          npx playwright test --only-changed=origin/${{ github.base_ref }}
+          --repeat-each=5 --retries=0 --fail-on-flaky-tests --pass-with-no-tests
+
+  report:
+    needs: [visual-gate, api, ui]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: blob-*
+          path: all-blob-reports
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: allure-*
+          path: allure-results
+          merge-multiple: true
+      - name: Merge Playwright reports
+        run: npx playwright merge-reports --reporter=html,junit all-blob-reports
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: playwright-report/junit.xml
+      - run: npx allure generate allure-results --output site
+      - run: mv playwright-report site/playwright
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: site
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: site
+
+  pages:
+    needs: report
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - run: |
+          echo "Allure report: ${{ steps.deploy.outputs.page_url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Playwright report with traces: ${{ steps.deploy.outputs.page_url }}playwright/" >> "$GITHUB_STEP_SUMMARY"
