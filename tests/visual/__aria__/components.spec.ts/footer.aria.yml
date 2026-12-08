@@ -1,0 +1,29 @@
+- contentinfo:
+    - paragraph
+    - navigation "Footer navigation":
+        - link "Contact us":
+            - /url: /contact.html
+            - text: ""
+        - link "Backend tools and feature flags":
+            - /url: /backend.html
+            - text: ""
+    - text: /© \d+ Rolnopol vmocked\. build by/
+    - link "jaktestowac.pl":
+        - /url: https://jaktestowac.pl
+    - link "GitHub Rolnopol repository":
+        - /url: https://github.com/jaktestowac/rolnopol
+    - link "GitHub":
+        - /url: https://github.com/jaktestowac
+    - link "YouTube":
+        - /url: https://www.youtube.com/@jaktestowac?sub_confirmation=1
+    - link "LinkedIn jaktestowac.pl":
+        - /url: https://www.linkedin.com/company/jaktestowac
+    - link "AI_Testers":
+        - /url: https://aitesters.pl
+    - link "GitHub":
+        - /url: https://github.com/AI-Testers-pl
+    - link "YouTube":
+        - /url: https://www.youtube.com/@AITesterspl?sub_confirmation=1
+    - link "LinkedIn AI_Testers":
+        - /url: https://www.linkedin.com/company/aitesters
+    - paragraph

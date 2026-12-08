@@ -1,0 +1,82 @@
+- navigation:
+    - link "Rolnopol":
+        - /url: /
+    - list:
+        - listitem:
+            - link "Home":
+                - /url: /
+        - listitem:
+            - link "Alerts":
+                - /url: /alerts.html
+        - listitem:
+            - link "Documentation":
+                - /url: /docs.html
+        - listitem:
+            - link "API Explorer":
+                - /url: /swagger.html
+        - listitem:
+            - link "Register":
+                - /url: /register.html
+        - listitem:
+            - link "Login":
+                - /url: /login.html
+- banner:
+    - heading [level=1]
+    - text: Rolnopol Create Your User Account
+- main:
+    - heading "Create Your User Account" [level=2]
+    - text: Email
+    - textbox "Email":
+        - /placeholder: Enter your email (e.g., john@example.com)
+    - text: Display Name (optional)
+    - textbox "Display Name (optional)":
+        - /placeholder: Enter your display name (e.g., John Doe)
+    - text: Password
+    - textbox "Password":
+        - /placeholder: Enter your password
+    - button "Create Account"
+    - paragraph:
+        - text: Already have an account?
+        - link "Login here":
+            - /url: /login.html
+    - paragraph:
+        - link "Back to Home":
+            - /url: /
+    - heading "Registration Guidelines" [level=3]
+    - list:
+        - listitem:
+            - strong: "Email:"
+            - text: This will be used to sign in to your account. Make sure it's valid.
+        - listitem:
+            - strong: "Display Name:"
+            - text: This is what others will see. If not provided, your email will be shown.
+        - listitem: "Password: Must be at least 3 characters long."
+- contentinfo:
+    - paragraph
+    - navigation "Footer navigation":
+        - link "Contact us":
+            - /url: /contact.html
+            - text: ""
+        - link "Backend tools and feature flags":
+            - /url: /backend.html
+            - text: ""
+    - text: /© \d+ Rolnopol vmocked\. build by/
+    - link "jaktestowac.pl":
+        - /url: https://jaktestowac.pl
+    - link "GitHub Rolnopol repository":
+        - /url: https://github.com/jaktestowac/rolnopol
+    - link "GitHub":
+        - /url: https://github.com/jaktestowac
+    - link "YouTube":
+        - /url: https://www.youtube.com/@jaktestowac?sub_confirmation=1
+    - link "LinkedIn jaktestowac.pl":
+        - /url: https://www.linkedin.com/company/jaktestowac
+    - link "AI_Testers":
+        - /url: https://aitesters.pl
+    - link "GitHub":
+        - /url: https://github.com/AI-Testers-pl
+    - link "YouTube":
+        - /url: https://www.youtube.com/@AITesterspl?sub_confirmation=1
+    - link "LinkedIn AI_Testers":
+        - /url: https://www.linkedin.com/company/aitesters
+    - paragraph
