@@ -37,7 +37,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.65.2",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "allure": "3.33.0",
     "allure-playwright": "3.16.0",
     "cross-env": "10.1.0",
