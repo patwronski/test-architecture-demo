@@ -3,7 +3,12 @@ import { test } from '@playwright/test';
 
 let sequence = 0;
 
-export function uniqueEmail() {
+// Unique across workers and runs, and traceable back to the run that created the data.
+export function uniqueId() {
   sequence += 1;
-  return `pw-${env.runId}-w${test.info().workerIndex}-${sequence}@rolnopol.test`;
+  return `${env.runId}-w${test.info().workerIndex}-${sequence}`;
+}
+
+export function uniqueEmail() {
+  return `pw-${uniqueId()}@rolnopol.test`;
 }

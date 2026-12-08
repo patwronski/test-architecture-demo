@@ -152,6 +152,36 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@api/*",
+                      "@data/*",
+                      "@mocks/*",
+                      "@fixtures",
+                      "@config",
+                      "**/api/**",
+                      "**/data/**",
+                      "**/mocks/**",
+                      "**/fixtures/**"
+                    ],
+                    "message": "Page objects and components only know the UI."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }
