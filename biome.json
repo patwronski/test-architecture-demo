@@ -60,7 +60,7 @@
       }
     },
     {
-      "includes": ["tests/**", "!tests/setup/**"],
+      "includes": ["tests/**"],
       "linter": {
         "rules": {
           "style": {
