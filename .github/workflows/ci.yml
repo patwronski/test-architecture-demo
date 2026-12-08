@@ -134,8 +134,30 @@ jobs:
           npx playwright test --only-changed=origin/${{ github.base_ref }}
           --repeat-each=5 --retries=0 --fail-on-flaky-tests --pass-with-no-tests
 
+  # Three tests that fail on purpose, so the published reports always show what a failure looks like
+  # (screenshot, video, trace, visual diff). The job turns red; the pipeline does not.
+  failure-demo:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
+    env:
+      FAILURE_DEMO: true
+      PLAYWRIGHT_BLOB_OUTPUT_NAME: report-failure-demo.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup
+      - run: npx playwright test --project=failure-demo
+      - uses: ./.github/actions/upload-results
+        if: ${{ !cancelled() }}
+        with:
+          name: failure-demo
+
   report:
-    needs: [visual-gate, api, ui]
+    needs: [visual-gate, api, ui, failure-demo]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

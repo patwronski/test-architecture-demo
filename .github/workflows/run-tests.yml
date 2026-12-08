@@ -51,7 +51,7 @@ jobs:
       - name: Post the result and close the issue
         run: |
           if [ "$RESULT" = "success" ]; then
-            outcome="All tests passed."
+            outcome="All tests passed. The three tests in the failure-demo group fail on purpose, to show the screenshots, videos, traces and visual diffs attached to a failure."
           else
             outcome="The run finished with failures. The reports below show which tests failed and why."
           fi
