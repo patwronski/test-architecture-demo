@@ -2,11 +2,17 @@
 
 # Rolnopol: test automation framework
 
-A test automation framework for the [Rolnopol](https://github.com/jaktestowac/rolnopol) application, built on Playwright and TypeScript. It covers API tests, end-to-end tests through the UI, frontend tests against a mocked API, and a visual regression gate. Everything runs in parallel, CI splits the UI suites into shards, and the results go to published reports.
+## Run the tests yourself
 
-Reports from the latest run on `main`:
-- [Allure](https://patwronski.github.io/test-architecture-demo/): what was tested and the results
-- [Playwright report](https://patwronski.github.io/test-architecture-demo/playwright/): debugging, with traces
+1. Open **[Run the test suite](https://github.com/patwronski/test-architecture-demo/issues/new?template=run-tests.yml)** and press **Create**. You only need to be signed in to GitHub.
+2. Within a minute a comment appears in that issue with a link to the run. Click it to watch the tests live.
+3. After about 4 minutes the result and links to the reports are posted in the issue.
+
+Without a GitHub account you can still see the [latest CI run](https://github.com/patwronski/test-architecture-demo/actions/workflows/ci.yml) and its reports: [Allure](https://patwronski.github.io/test-architecture-demo/) (what was tested and the results) and [Playwright](https://patwronski.github.io/test-architecture-demo/playwright/) (debugging, with traces).
+
+## About
+
+A test automation framework for the [Rolnopol](https://github.com/jaktestowac/rolnopol) application, built on Playwright and TypeScript. It covers API tests, end-to-end tests through the UI, frontend tests against a mocked API, and a visual regression gate. Everything runs in parallel, CI splits the UI suites into shards, and the results go to published reports.
 
 ## Quick start
 
@@ -150,6 +156,8 @@ quality ──┬─► visual-gate ──┬─► ui (2 shards) ──┐
 - **burn-in** (PRs): tests changed in the PR, 5 repetitions without retries; a flaky test fails the job.
 - **report**: one Playwright report and one Allure report from all jobs; published to GitHub Pages on `main`.
 
+**Run the test suite** (`run-tests.yml`) runs this same pipeline on request: from the issue form linked at the top of this README (anyone with a GitHub account), or with **Run workflow** for maintainers. It posts the live run and the result in the issue. It only ever runs the code on `main`, and each job gets only the permissions it needs.
+
 Once, after the first push: Settings → Pages → Source: **GitHub Actions**, then run the **Update visual baselines** workflow manually on `main`.
 
 ## Reports
@@ -208,11 +216,17 @@ Described, without an automated test:
 
 # Rolnopol: framework testów automatycznych
 
-Framework testów automatycznych dla aplikacji [Rolnopol](https://github.com/jaktestowac/rolnopol), zbudowany na Playwright i TypeScripcie. Obejmuje testy API, testy E2E przez interfejs, testy frontendu na zamockowanym API oraz bramkę regresji wizualnej. Wszystko działa równolegle, w CI dzieli się na shardy, a wyniki trafiają do opublikowanych raportów.
+## Uruchom testy samodzielnie
 
-Raporty z ostatniego uruchomienia na `main`:
-- [Allure](https://patwronski.github.io/test-architecture-demo/): przebieg i wyniki testów
-- [Raport Playwrighta](https://patwronski.github.io/test-architecture-demo/playwright/): debugowanie, ślady (traces)
+1. Otwórz **[Run the test suite](https://github.com/patwronski/test-architecture-demo/issues/new?template=run-tests.yml)** i kliknij **Create**. Wystarczy być zalogowanym na GitHubie.
+2. W ciągu minuty w tym zgłoszeniu pojawi się komentarz z linkiem do uruchomienia. Kliknij go, żeby oglądać testy na żywo.
+3. Po około 4 minutach w zgłoszeniu pojawi się wynik i linki do raportów.
+
+Bez konta na GitHubie można zobaczyć [ostatnie uruchomienie CI](https://github.com/patwronski/test-architecture-demo/actions/workflows/ci.yml) i jego raporty: [Allure](https://patwronski.github.io/test-architecture-demo/) (przebieg i wyniki testów) oraz [Playwright](https://patwronski.github.io/test-architecture-demo/playwright/) (debugowanie, ślady).
+
+## O projekcie
+
+Framework testów automatycznych dla aplikacji [Rolnopol](https://github.com/jaktestowac/rolnopol), zbudowany na Playwright i TypeScripcie. Obejmuje testy API, testy E2E przez interfejs, testy frontendu na zamockowanym API oraz bramkę regresji wizualnej. Wszystko działa równolegle, w CI dzieli się na shardy, a wyniki trafiają do opublikowanych raportów.
 
 ## Szybki start
 
@@ -353,6 +367,8 @@ quality ──┬─► visual-gate ──┬─► ui (2 shardy) ──┐
 - **ui**: testy E2E i na mockach w 2 shardach, każdy z własną aplikacją; nocą także Firefox i WebKit.
 - **burn-in** (PR): testy zmienione w PR, 5 powtórzeń bez ponowień, niestabilny test przerywa zadanie.
 - **report**: jeden raport Playwrighta i jeden Allure ze wszystkich zadań; na `main` publikacja na GitHub Pages.
+
+**Run the test suite** (`run-tests.yml`) uruchamia ten sam potok na żądanie: przez formularz zgłoszenia podlinkowany na początku README (każdy z kontem na GitHubie) albo przyciskiem **Run workflow** dla opiekunów repozytorium. Link do uruchomienia i wynik trafiają do zgłoszenia. Workflow uruchamia wyłącznie kod z `main`, a każde zadanie dostaje tylko potrzebne uprawnienia.
 
 Jednorazowo po pierwszym pushu: Settings → Pages → Source: **GitHub Actions**, a potem ręcznie uruchomić workflow **Update visual baselines** na `main`.
 
