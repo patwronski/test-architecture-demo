@@ -32,7 +32,7 @@ export default defineConfig({
   projects: [
     { name: 'setup', testDir: 'tests/setup', testMatch: '*.setup.ts' },
     ...(env.visualGate ? [{ name: 'visual-chromium', testDir: 'tests/visual', use: devices['Desktop Chrome'] }] : []),
-    { name: 'api', testDir: 'tests/api', dependencies: ['setup', ...gate] },
+    { name: 'api', testDir: 'tests/api', dependencies: ['setup'] },
     ...uiProjects,
   ],
 
@@ -42,11 +42,12 @@ export default defineConfig({
         cwd: 'app/rolnopol',
         url: `${env.baseUrl}/api/v1/healthcheck`,
         // Test mode lifts the per-IP rate limit and keeps the auth cookie working over http.
+        // App logs stay out of the test output; `npm run sut:start` shows them when needed.
         env: { NODE_ENV: 'test', PORT: String(env.sutPort) },
         reuseExistingServer: !isCI,
         timeout: 120_000,
         stdout: 'ignore',
-        stderr: 'pipe',
+        stderr: 'ignore',
       }
     : undefined,
 });

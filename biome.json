@@ -44,5 +44,114 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/fixtures/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noEmptyPattern": "off"
+          },
+          "suspicious": {
+            "noConfusingVoidType": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "!tests/setup/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@playwright/test"],
+                    "message": "Tests import test and expect from @fixtures."
+                  },
+                  {
+                    "group": ["**/src/**"],
+                    "message": "Use the path aliases (@api, @data, @fixtures, ...)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["config/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@api/*", "@data/*", "@ui/*", "@mocks/*", "@fixtures", "@support/*", "**/src/**"],
+                    "message": "Configuration does not depend on framework code."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/api/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@data/*",
+                      "@ui/*",
+                      "@mocks/*",
+                      "@fixtures",
+                      "@support/*",
+                      "**/data/**",
+                      "**/ui/**",
+                      "**/mocks/**",
+                      "**/fixtures/**"
+                    ],
+                    "message": "The API layer only depends on configuration."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/data/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@ui/*", "@mocks/*", "@fixtures", "**/ui/**", "**/mocks/**", "**/fixtures/**"],
+                    "message": "Test data is built on the API layer only."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

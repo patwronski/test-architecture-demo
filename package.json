@@ -23,7 +23,8 @@
     "test:cross-browser": "cross-env CROSS_BROWSER=true playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "test:headed": "playwright test --headed",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "sut:start": "cross-env NODE_ENV=test npm --prefix app/rolnopol start"
   },
   "lint-staged": {
     "*.{ts,js,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched",

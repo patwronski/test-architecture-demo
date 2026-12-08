@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { resolve } from 'node:path';
 import { config as loadDotenv } from 'dotenv';
 import { z } from 'zod';
@@ -10,6 +11,10 @@ loadDotenv({
   quiet: true,
 });
 
+// Set once in the runner process and inherited by every worker, so the whole run shares one id and one seed.
+process.env.RUN_ID ??= Date.now().toString(36);
+process.env.FAKER_SEED ??= String(randomInt(1, 2 ** 31));
+
 const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const schema = z
@@ -19,7 +24,8 @@ const schema = z
     SUT_PORT: z.coerce.number().int().positive(),
     RESET_DB: flag,
     SYNTHETIC_TOKEN: z.string().min(1).optional(),
-    FAKER_SEED: z.coerce.number().int().optional(),
+    RUN_ID: z.string().regex(/^[a-z0-9]+$/),
+    FAKER_SEED: z.coerce.number().int(),
     CROSS_BROWSER: flag.default(false),
     VISUAL_GATE: flag.default(true),
   })
@@ -47,6 +53,7 @@ export const env = {
   sutPort: vars.SUT_PORT,
   resetDb: vars.RESET_DB,
   syntheticToken: vars.SYNTHETIC_TOKEN,
+  runId: vars.RUN_ID,
   fakerSeed: vars.FAKER_SEED,
   crossBrowser: vars.CROSS_BROWSER,
   visualGate: vars.VISUAL_GATE,
