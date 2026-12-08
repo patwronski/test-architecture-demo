@@ -1,0 +1,52 @@
+import { defineConfig, devices, type Project } from '@playwright/test';
+import { env } from './config/env.ts';
+
+const isCI = Boolean(process.env.CI);
+
+const browsers = env.crossBrowser
+  ? { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] }
+  : { chromium: devices['Desktop Chrome'] };
+
+const gate = env.visualGate ? ['visual-chromium'] : [];
+
+const uiProjects = Object.entries(browsers).flatMap(([browser, device]): Project[] => [
+  { name: `e2e-${browser}`, testDir: 'tests/e2e', use: device, dependencies: ['setup', ...gate] },
+  { name: `mocked-${browser}`, testDir: 'tests/mocked', use: device, dependencies: gate },
+]);
+
+export default defineConfig({
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 4 : undefined,
+  globalTimeout: isCI ? 20 * 60_000 : undefined,
+  reporter: isCI ? [['dot'], ['github'], ['blob']] : [['list'], ['html', { open: 'never' }]],
+
+  use: {
+    baseURL: env.baseUrl,
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+
+  projects: [
+    { name: 'setup', testDir: 'tests/setup', testMatch: '*.setup.ts' },
+    ...(env.visualGate ? [{ name: 'visual-chromium', testDir: 'tests/visual', use: devices['Desktop Chrome'] }] : []),
+    { name: 'api', testDir: 'tests/api', dependencies: ['setup', ...gate] },
+    ...uiProjects,
+  ],
+
+  webServer: env.startSut
+    ? {
+        command: 'node api/index.js',
+        cwd: 'app/rolnopol',
+        url: `${env.baseUrl}/api/v1/healthcheck`,
+        // Test mode lifts the per-IP rate limit and keeps the auth cookie working over http.
+        env: { NODE_ENV: 'test', PORT: String(env.sutPort) },
+        reuseExistingServer: !isCI,
+        timeout: 120_000,
+        stdout: 'ignore',
+        stderr: 'pipe',
+      }
+    : undefined,
+});

@@ -13,7 +13,17 @@
     "lint": "biome lint . && eslint .",
     "format": "biome format --write .",
     "fix": "biome check --write . && eslint --fix .",
-    "check": "tsc --noEmit && biome ci . && eslint ."
+    "check": "tsc --noEmit && biome ci . && eslint --max-warnings=0 .",
+    "sut:setup": "node scripts/setup-sut.ts",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:e2e": "playwright test --project=\"e2e-*\"",
+    "test:mocked": "playwright test --project=\"mocked-*\"",
+    "test:visual": "playwright test --project=visual-chromium",
+    "test:cross-browser": "cross-env CROSS_BROWSER=true playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui"
   },
   "lint-staged": {
     "*.{ts,js,mjs,json,jsonc}": "biome check --write --no-errors-on-unmatched",
