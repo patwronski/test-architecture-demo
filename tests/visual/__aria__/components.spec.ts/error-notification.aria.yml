@@ -1,12 +1,12 @@
 - alert:
-    - text: ✕ Error
-    - button "Close notification": ×
-    - text: Database unavailable
+  - text: ✕ Error
+  - button "Close notification": ×
+  - text: Database unavailable
 - alert:
-    - text: ✕ Error
-    - button "Close notification": ×
-    - text: Database unavailable
+  - text: ✕ Error
+  - button "Close notification": ×
+  - text: Database unavailable
 - alert:
-    - text: ✕ Error
-    - button "Close notification": ×
-    - text: "Failed to load account: Database unavailable"
+  - text: ✕ Error
+  - button "Close notification": ×
+  - text: "Failed to load account: Database unavailable"

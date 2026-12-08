@@ -1,154 +1,154 @@
 - navigation:
-    - link "Rolnopol":
+  - link "Rolnopol":
+    - /url: /
+  - list:
+    - listitem:
+      - link "Home":
         - /url: /
-    - list:
-        - listitem:
-            - link "Home":
-                - /url: /
-        - listitem:
-            - link "Staff & Fields Management":
-                - /url: /staff-fields-main.html
-        - listitem:
-            - link "Financial Tracking":
-                - /url: /financial.html
-        - listitem:
-            - link "Marketplace":
-                - /url: /marketplace.html
-        - listitem:
-            - link "Rolnopol Map":
-                - /url: /rolnopolmap.html
-        - listitem:
-            - link "Alerts":
-                - /url: /alerts.html
-        - listitem:
-            - link "Pet Buddy":
-                - /url: /buddy.html
-        - listitem:
-            - link "Documentation":
-                - /url: /docs.html
-        - listitem:
-            - link "API Explorer":
-                - /url: /swagger.html
-        - listitem:
-            - link "Profile":
-                - /url: /profile.html
-                - text: Welcome, Mock Farmer
-            - button "Logout"
+    - listitem:
+      - link "Staff & Fields Management":
+        - /url: /staff-fields-main.html
+    - listitem:
+      - link "Financial Tracking":
+        - /url: /financial.html
+    - listitem:
+      - link "Marketplace":
+        - /url: /marketplace.html
+    - listitem:
+      - link "Rolnopol Map":
+        - /url: /rolnopolmap.html
+    - listitem:
+      - link "Alerts":
+        - /url: /alerts.html
+    - listitem:
+      - link "Pet Buddy":
+        - /url: /buddy.html
+    - listitem:
+      - link "Documentation":
+        - /url: /docs.html
+    - listitem:
+      - link "API Explorer":
+        - /url: /swagger.html
+    - listitem:
+      - link "Profile":
+        - /url: /profile.html
+        - text: Welcome, Mock Farmer
+      - button "Logout"
 - banner:
-    - heading [level=1]
-    - text: Financial Tracking Manage your virtual currency and transactions
+  - heading [level=1]
+  - text: Financial Tracking Manage your virtual currency and transactions
 - main:
-    - text: /Current Balance \d+,\d+ ROL Rolnopol Currency/
-    - heading "Financial Overview" [level=3]
-    - text: /\d+,\d+ Income \d+,\d+ Expenses 3 Transactions \d+,\d+ Net/
-    - button /Transfer Funds Send money to another user \(max \d+\.\d+ ROL, not more than your balance\)/:
-        - heading "Transfer Funds" [level=3]
-        - paragraph: /Send money to another user \(max \d+\.\d+ ROL, not more than your balance\)/
-    - text: Recipient User ID *
-    - spinbutton "Enter recipient user ID"
-    - text: Amount (ROL) * ROL
-    - spinbutton /\d+\.\d+/
-    - text: /Enter amount between \d+\.\d+ and \d+\.\d+ ROL Description \*/
-    - textbox "Describe this transfer..."
-    - text: Be specific for better tracking
-    - button "Send Transfer"
-    - button "Add New Transaction Record your income or expense to track your financial activities":
-        - heading "Add New Transaction" [level=3]
-        - paragraph: Record your income or expense to track your financial activities
-    - text: Transaction Type * Income Money received Expense Money spent Amount (ROL) * ROL
-    - textbox /\d+\.\d+/ [disabled]
-    - text: /Enter amount between \d+,\d+ and 9 \d+ ROL \(formatted when you finish typing\) Category \*/
-    - combobox [disabled]:
-        - option "Select a category" [selected]
-        - option "📋 General"
-        - option "🔧 Equipment"
-        - option "🐄 Livestock"
-        - option "🌾 Crops"
-        - option "🔨 Maintenance"
-        - option "💸 Transfer"
-        - option "⚙️ System"
-    - text: Description *
-    - textbox "Describe this transaction..." [disabled]
-    - text: /Be specific for better tracking 0 \/\d+/
-    - button "Add Transaction" [disabled]
-    - heading "Transaction History" [level=3]
-    - text: Type
-    - combobox "Type":
-        - option "All Types" [selected]
-        - option "Income"
-        - option "Expense"
-        - option "Transfer"
-    - text: Category
-    - combobox "Category":
-        - option "All Categories" [selected]
-        - option "General"
-        - option "Equipment"
-        - option "Livestock"
-        - option "Crops"
-        - option "Maintenance"
-        - option "Transfer"
-        - option "System"
-    - text: Start Date
-    - textbox "Start Date"
-    - text: End Date
-    - textbox "End Date"
-    - table:
-        - rowgroup:
-            - row "Date Type Category Description Amount Balance":
-                - columnheader "Date"
-                - columnheader "Type"
-                - columnheader "Category"
-                - columnheader "Description"
-                - columnheader "Amount"
-                - columnheader "Balance"
-        - rowgroup:
-            - row /\d+\.\d+\.\d+ \d+:\d+:\d+ income sales Wheat harvest \+\d+,\d+ ROL \d+,\d+ ROL/:
-                - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-                - cell "income"
-                - cell "sales"
-                - cell "Wheat harvest"
-                - cell /\+\d+,\d+ ROL/
-                - cell /\d+,\d+ ROL/
-            - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Seed order -\d+,\d+ ROL \d+,\d+ ROL/:
-                - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-                - cell "expense"
-                - cell "feed"
-                - cell "Seed order"
-                - cell /-\d+,\d+ ROL/
-                - cell /\d+,\d+ ROL/
-            - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Tractor service -\d+,\d+ ROL \d+,\d+ ROL/:
-                - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-                - cell "expense"
-                - cell "feed"
-                - cell "Tractor service"
-                - cell /-\d+,\d+ ROL/
-                - cell /\d+,\d+ ROL/
+  - text: /Current Balance \d+,\d+ ROL Rolnopol Currency/
+  - heading "Financial Overview" [level=3]
+  - text: /\d+,\d+ Income \d+,\d+ Expenses 3 Transactions \d+,\d+ Net/
+  - button /Transfer Funds Send money to another user \(max \d+\.\d+ ROL, not more than your balance\)/:
+    - heading "Transfer Funds" [level=3]
+    - paragraph: /Send money to another user \(max \d+\.\d+ ROL, not more than your balance\)/
+  - text: Recipient User ID *
+  - spinbutton "Enter recipient user ID"
+  - text: Amount (ROL) * ROL
+  - spinbutton /\d+\.\d+/
+  - text: /Enter amount between \d+\.\d+ and \d+\.\d+ ROL Description \*/
+  - textbox "Describe this transfer..."
+  - text: Be specific for better tracking
+  - button "Send Transfer"
+  - button "Add New Transaction Record your income or expense to track your financial activities":
+    - heading "Add New Transaction" [level=3]
+    - paragraph: Record your income or expense to track your financial activities
+  - text: Transaction Type * Income Money received Expense Money spent Amount (ROL) * ROL
+  - textbox /\d+\.\d+/ [disabled]
+  - text: /Enter amount between \d+,\d+ and 9 \d+ ROL \(formatted when you finish typing\) Category \*/
+  - combobox [disabled]:
+    - option "Select a category" [selected]
+    - option "📋 General"
+    - option "🔧 Equipment"
+    - option "🐄 Livestock"
+    - option "🌾 Crops"
+    - option "🔨 Maintenance"
+    - option "💸 Transfer"
+    - option "⚙️ System"
+  - text: Description *
+  - textbox "Describe this transaction..." [disabled]
+  - text: /Be specific for better tracking 0 \/\d+/
+  - button "Add Transaction" [disabled]
+  - heading "Transaction History" [level=3]
+  - text: Type
+  - combobox "Type":
+    - option "All Types" [selected]
+    - option "Income"
+    - option "Expense"
+    - option "Transfer"
+  - text: Category
+  - combobox "Category":
+    - option "All Categories" [selected]
+    - option "General"
+    - option "Equipment"
+    - option "Livestock"
+    - option "Crops"
+    - option "Maintenance"
+    - option "Transfer"
+    - option "System"
+  - text: Start Date
+  - textbox "Start Date"
+  - text: End Date
+  - textbox "End Date"
+  - table:
+    - rowgroup:
+      - row "Date Type Category Description Amount Balance":
+        - columnheader "Date"
+        - columnheader "Type"
+        - columnheader "Category"
+        - columnheader "Description"
+        - columnheader "Amount"
+        - columnheader "Balance"
+    - rowgroup:
+      - row /\d+\.\d+\.\d+ \d+:\d+:\d+ income sales Wheat harvest \+\d+,\d+ ROL \d+,\d+ ROL/:
+        - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+        - cell "income"
+        - cell "sales"
+        - cell "Wheat harvest"
+        - cell /\+\d+,\d+ ROL/
+        - cell /\d+,\d+ ROL/
+      - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Seed order -\d+,\d+ ROL \d+,\d+ ROL/:
+        - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+        - cell "expense"
+        - cell "feed"
+        - cell "Seed order"
+        - cell /-\d+,\d+ ROL/
+        - cell /\d+,\d+ ROL/
+      - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Tractor service -\d+,\d+ ROL \d+,\d+ ROL/:
+        - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+        - cell "expense"
+        - cell "feed"
+        - cell "Tractor service"
+        - cell /-\d+,\d+ ROL/
+        - cell /\d+,\d+ ROL/
 - contentinfo:
-    - paragraph
-    - navigation "Footer navigation":
-        - link "Contact us":
-            - /url: /contact.html
-            - text: ""
-        - link "Backend tools and feature flags":
-            - /url: /backend.html
-            - text: ""
-    - text: /© \d+ Rolnopol vmocked\. build by/
-    - link "jaktestowac.pl":
-        - /url: https://jaktestowac.pl
-    - link "GitHub Rolnopol repository":
-        - /url: https://github.com/jaktestowac/rolnopol
-    - link "GitHub":
-        - /url: https://github.com/jaktestowac
-    - link "YouTube":
-        - /url: https://www.youtube.com/@jaktestowac?sub_confirmation=1
-    - link "LinkedIn jaktestowac.pl":
-        - /url: https://www.linkedin.com/company/jaktestowac
-    - link "AI_Testers":
-        - /url: https://aitesters.pl
-    - link "GitHub":
-        - /url: https://github.com/AI-Testers-pl
-    - link "YouTube":
-        - /url: https://www.youtube.com/@AITesterspl?sub_confirmation=1
-    - link "LinkedIn AI_Testers":
-        - /url: https://www.linkedin.com/company/aitesters
-    - paragraph
+  - paragraph
+  - navigation "Footer navigation":
+    - link "Contact us":
+      - /url: /contact.html
+      - text: ""
+    - link "Backend tools and feature flags":
+      - /url: /backend.html
+      - text: ""
+  - text: /© \d+ Rolnopol vmocked\. build by/
+  - link "jaktestowac.pl":
+    - /url: https://jaktestowac.pl
+  - link "GitHub Rolnopol repository":
+    - /url: https://github.com/jaktestowac/rolnopol
+  - link "GitHub":
+    - /url: https://github.com/jaktestowac
+  - link "YouTube":
+    - /url: https://www.youtube.com/@jaktestowac?sub_confirmation=1
+  - link "LinkedIn jaktestowac.pl":
+    - /url: https://www.linkedin.com/company/jaktestowac
+  - link "AI_Testers":
+    - /url: https://aitesters.pl
+  - link "GitHub":
+    - /url: https://github.com/AI-Testers-pl
+  - link "YouTube":
+    - /url: https://www.youtube.com/@AITesterspl?sub_confirmation=1
+  - link "LinkedIn AI_Testers":
+    - /url: https://www.linkedin.com/company/aitesters
+  - paragraph

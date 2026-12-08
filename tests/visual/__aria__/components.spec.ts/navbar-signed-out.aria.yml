@@ -1,22 +1,22 @@
 - navigation:
-    - link "Rolnopol":
+  - link "Rolnopol":
+    - /url: /
+  - list:
+    - listitem:
+      - link "Home":
         - /url: /
-    - list:
-        - listitem:
-            - link "Home":
-                - /url: /
-        - listitem:
-            - link "Alerts":
-                - /url: /alerts.html
-        - listitem:
-            - link "Documentation":
-                - /url: /docs.html
-        - listitem:
-            - link "API Explorer":
-                - /url: /swagger.html
-        - listitem:
-            - link "Register":
-                - /url: /register.html
-        - listitem:
-            - link "Login":
-                - /url: /login.html
+    - listitem:
+      - link "Alerts":
+        - /url: /alerts.html
+    - listitem:
+      - link "Documentation":
+        - /url: /docs.html
+    - listitem:
+      - link "API Explorer":
+        - /url: /swagger.html
+    - listitem:
+      - link "Register":
+        - /url: /register.html
+    - listitem:
+      - link "Login":
+        - /url: /login.html

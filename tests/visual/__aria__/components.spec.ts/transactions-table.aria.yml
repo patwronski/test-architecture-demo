@@ -1,31 +1,31 @@
 - table:
-    - rowgroup:
-        - row "Date Type Category Description Amount Balance":
-            - columnheader "Date"
-            - columnheader "Type"
-            - columnheader "Category"
-            - columnheader "Description"
-            - columnheader "Amount"
-            - columnheader "Balance"
-    - rowgroup:
-        - row /\d+\.\d+\.\d+ \d+:\d+:\d+ income sales Wheat harvest \+\d+,\d+ ROL \d+,\d+ ROL/:
-            - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-            - cell "income"
-            - cell "sales"
-            - cell "Wheat harvest"
-            - cell /\+\d+,\d+ ROL/
-            - cell /\d+,\d+ ROL/
-        - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Seed order -\d+,\d+ ROL \d+,\d+ ROL/:
-            - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-            - cell "expense"
-            - cell "feed"
-            - cell "Seed order"
-            - cell /-\d+,\d+ ROL/
-            - cell /\d+,\d+ ROL/
-        - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Tractor service -\d+,\d+ ROL \d+,\d+ ROL/:
-            - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
-            - cell "expense"
-            - cell "feed"
-            - cell "Tractor service"
-            - cell /-\d+,\d+ ROL/
-            - cell /\d+,\d+ ROL/
+  - rowgroup:
+    - row "Date Type Category Description Amount Balance":
+      - columnheader "Date"
+      - columnheader "Type"
+      - columnheader "Category"
+      - columnheader "Description"
+      - columnheader "Amount"
+      - columnheader "Balance"
+  - rowgroup:
+    - row /\d+\.\d+\.\d+ \d+:\d+:\d+ income sales Wheat harvest \+\d+,\d+ ROL \d+,\d+ ROL/:
+      - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+      - cell "income"
+      - cell "sales"
+      - cell "Wheat harvest"
+      - cell /\+\d+,\d+ ROL/
+      - cell /\d+,\d+ ROL/
+    - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Seed order -\d+,\d+ ROL \d+,\d+ ROL/:
+      - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+      - cell "expense"
+      - cell "feed"
+      - cell "Seed order"
+      - cell /-\d+,\d+ ROL/
+      - cell /\d+,\d+ ROL/
+    - row /\d+\.\d+\.\d+ \d+:\d+:\d+ expense feed Tractor service -\d+,\d+ ROL \d+,\d+ ROL/:
+      - cell /\d+\.\d+\.\d+ \d+:\d+:\d+/
+      - cell "expense"
+      - cell "feed"
+      - cell "Tractor service"
+      - cell /-\d+,\d+ ROL/
+      - cell /\d+,\d+ ROL/

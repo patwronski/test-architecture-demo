@@ -1,36 +1,36 @@
 - navigation:
-    - link "Rolnopol":
+  - link "Rolnopol":
+    - /url: /
+  - list:
+    - listitem:
+      - link "Home":
         - /url: /
-    - list:
-        - listitem:
-            - link "Home":
-                - /url: /
-        - listitem:
-            - link "Staff & Fields Management":
-                - /url: /staff-fields-main.html
-        - listitem:
-            - link "Financial Tracking":
-                - /url: /financial.html
-        - listitem:
-            - link "Marketplace":
-                - /url: /marketplace.html
-        - listitem:
-            - link "Rolnopol Map":
-                - /url: /rolnopolmap.html
-        - listitem:
-            - link "Alerts":
-                - /url: /alerts.html
-        - listitem:
-            - link "Pet Buddy":
-                - /url: /buddy.html
-        - listitem:
-            - link "Documentation":
-                - /url: /docs.html
-        - listitem:
-            - link "API Explorer":
-                - /url: /swagger.html
-        - listitem:
-            - link "Profile":
-                - /url: /profile.html
-                - text: Welcome, Mock Farmer
-            - button "Logout"
+    - listitem:
+      - link "Staff & Fields Management":
+        - /url: /staff-fields-main.html
+    - listitem:
+      - link "Financial Tracking":
+        - /url: /financial.html
+    - listitem:
+      - link "Marketplace":
+        - /url: /marketplace.html
+    - listitem:
+      - link "Rolnopol Map":
+        - /url: /rolnopolmap.html
+    - listitem:
+      - link "Alerts":
+        - /url: /alerts.html
+    - listitem:
+      - link "Pet Buddy":
+        - /url: /buddy.html
+    - listitem:
+      - link "Documentation":
+        - /url: /docs.html
+    - listitem:
+      - link "API Explorer":
+        - /url: /swagger.html
+    - listitem:
+      - link "Profile":
+        - /url: /profile.html
+        - text: Welcome, Mock Farmer
+      - button "Logout"

@@ -1,10 +1,10 @@
 - text: Email
 - textbox "Email":
-    - /placeholder: Enter your email
-    - text: farmer.example.com
+  - /placeholder: Enter your email
+  - text: farmer.example.com
 - alert: Please enter a valid email address
 - text: Password
 - textbox "Password":
-    - /placeholder: Enter your password
+  - /placeholder: Enter your password
 - alert: Password is required
 - button "Login"
