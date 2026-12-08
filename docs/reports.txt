@@ -1,0 +1,48 @@
+5. Published reports: Allure 3 and the Playwright HTML report
+
+What is implemented
+- Two reports, each with a clear job:
+  - Allure 3 (allure-playwright + the allure CLI, pure Node, no Java): the report a reviewer or a manager reads.
+    Results are grouped by project, file and describe block. Each test shows its named steps (for example
+    "create user with 300 ROL", "OfferCard: buy", "ConfirmationModal: confirm"), its tags (smoke, known-bug),
+    attachments, and the "known bug" note on pinned defects.
+  - Playwright HTML report: the report an engineer debugs from, with traces (DOM snapshots, network, console)
+    for failed and retried tests.
+- Every Allure report carries run metadata: environment, base URL, run id and FAKER_SEED. A failing run can be
+  reproduced with the same generated data by setting FAKER_SEED to that value.
+- Merging in CI: every job (visual gate, API, each UI shard) saves a blob report and Allure results under its
+  own name (PLAYWRIGHT_BLOB_OUTPUT_NAME), so jobs never overwrite each other. The "report" job merges all of
+  them into one Playwright report (plus JUnit) and one Allure report, even when some jobs failed.
+- Publishing: on main, the merged reports are deployed to GitHub Pages, Allure at the site root and Playwright
+  at /playwright. Links go into the job summary. On pull requests the same reports are kept as a downloadable
+  artifact for 14 days.
+- Locally: npm run report builds and opens Allure; npm run report:playwright opens the Playwright report.
+  config/global-setup.ts clears allure-results once per run, because Allure appends to that folder and old runs
+  would otherwise mix in. It is a global setup, not code in the config file, because workers and merge-reports
+  load the config file too, and in the CI report job that would delete the downloaded results.
+- allurerc.mjs hides the host and thread labels: they show the machine name and add nothing for a reader.
+- Annotations: the known-bug marker uses the annotation type "known bug". allure-playwright turns an "issue"
+  annotation into a link whose URL is the annotation text, which would produce broken links.
+- Supply chain: the allure package pulled in 6 moderate advisories through glob/minimatch. A scoped npm override
+  (overrides.allure.glob = 15.0.3) gives 0 vulnerabilities without downgrading Allure.
+
+Why
+- The brief asks for reporting, and a reviewer will open the report before reading code. A public link from the
+  README is the fastest way to show the suite's shape and results.
+- Allure answers "what was tested and what happened". The Playwright report with traces answers "why did this
+  fail". Teams usually need both, so each is used for what it is best at.
+- Allure 3 was chosen over Allure 2 because it is TypeScript/Node only (no Java in the toolchain), and over
+  smaller Playwright-specific reporters because QA leads know it.
+
+How it was verified
+- Locally: the full suite produced 56 Allure results; the generated report opened and showed the step names,
+  tags and run metadata.
+- A local rehearsal of the CI merge: separate blob reports from the visual, API and two UI "jobs" merged into one
+  Playwright report (58 results, 0 failures, JUnit included) and one Allure report.
+- Not verified yet: the GitHub Pages deployment, which needs a push and Pages enabled in the repo settings
+  (Settings > Pages > Source: GitHub Actions).
+
+Trade-offs
+- No Allure history or trends between runs: that needs history kept between CI runs, it was dropped in the scope
+  review as extra CI code that only pays off after weeks of runs.
+- Two reports means two links; the README will say which one to open for what.

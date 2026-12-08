@@ -1,0 +1,33 @@
+4. Burn-in job (flaky-test detection on pull requests)
+
+What is implemented
+- A "burn-in" job in .github/workflows/ci.yml that runs only on pull requests, after the visual gate passes.
+- It runs only the tests the pull request touches: --only-changed=origin/<base branch>. Playwright works that out
+  from the git diff: changed spec files, plus specs that import a changed file such as a page object, fixture
+  or factory.
+- Each of those tests runs 5 times (--repeat-each=5) with no retries (--retries=0). --fail-on-flaky-tests fails
+  the job if any test passes on one attempt and fails on another.
+- --pass-with-no-tests: a pull request that touches no tests (docs only, say) goes green instead of failing
+  with "no tests found".
+- It runs in the same Playwright container as the UI jobs and starts its own app instance.
+
+Why
+- Retries hide flakiness. The main suite has retries: 2 in CI so one unlucky timing does not block a merge,
+  but that also lets a flaky test merge unnoticed. Burn-in is the counterweight: new or changed tests must pass
+  5 times in a row with retries off before they land.
+- It is cheap because it is targeted: only the changed tests, not the whole suite five times.
+- It exercises the isolation design. Unique users per test and no shared state are what make 5 back-to-back
+  repetitions safe. Locally the equivalent run (--repeat-each=3 on 8 workers) gave 114 passed, 0 flaky.
+
+How it was verified
+- Locally, with the stress runs above.
+- Not run in GitHub Actions yet, because it only triggers on a pull request. One thing to check on the first
+  real pull request: --only-changed needs the base branch in git history. The job checks out with
+  fetch-depth: 0 for exactly that, but it is unproven until a pull request runs.
+
+Trade-offs
+- If a pull request changes something many tests import, such as src/fixtures/index.ts, "changed tests" becomes
+  nearly the whole suite times 5. That is slow, but arguably correct: a change to the fixtures should be
+  stress-tested.
+- It catches flakiness in changed tests only. Flakiness that appears in untouched tests (an app change, say)
+  shows up as retries in the main run, and Allure reports those as flaky.

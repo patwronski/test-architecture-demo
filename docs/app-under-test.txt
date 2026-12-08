@@ -1,0 +1,46 @@
+9. Pinned version of the application under test
+
+What is implemented
+- Rolnopol is a git submodule at app/rolnopol, pinned to commit 224c68d (version 1.128.0). The pin is part of
+  the repository itself: whoever clones this repo tests exactly the same application.
+- npm run sut:setup (scripts/setup-sut.ts, TypeScript run directly by Node) initialises the submodule at the
+  pinned commit and installs the app with npm ci --ignore-scripts. It is a full install because Rolnopol refuses
+  to start when any of its devDependencies is missing (found when the first start failed).
+- Playwright starts the app itself (webServer in playwright.config.ts): node api/index.js in app/rolnopol with
+  NODE_ENV=test and the configured PORT, and waits for /api/v1/healthcheck before any test runs.
+  - NODE_ENV=test lifts the per-IP rate limit (100 API calls per 30 s otherwise) and keeps the auth cookie
+    usable over plain http (it is "secure" in production mode).
+  - Locally an already running server on that port is reused (reuseExistingServer); in CI never.
+  - The app's own log output is kept out of the test output; npm run sut:start runs the app with its logs
+    when they are needed.
+- The same mechanism runs locally and in CI, so there is no "works on my machine" difference in how the app
+  is started.
+- Running against an existing deployment instead: START_SUT=false plus BASE_URL (and RESET_DB=false for a shared
+  environment). The config refuses inconsistent combinations at startup, for example a BASE_URL whose port
+  differs from SUT_PORT while Playwright starts the app, or START_SUT=false without a BASE_URL.
+- .gitmodules sets ignore = dirty: test runs rewrite the app's JSON database files, and that must not show up as
+  a change in this repository.
+
+Why
+- Reproducibility: the app has no release tags, and its Docker Hub image stops at 1.126.0 while the code is at
+  1.128.0. A pinned commit is the only exact reference.
+- Docker is not required: a reviewer needs only Node and git to run everything, and CI uses the same steps.
+- Upgrades are deliberate and reviewable: moving to a newer Rolnopol is one submodule commit, visible in a pull
+  request, and the suite runs against it before it lands.
+- Starting the app from Playwright means one command (npm test) gives a fresh, correctly configured app, the
+  environment check, the database reset and the tests, in that order.
+
+How it was verified
+- A clean install and start from the submodule, the setup project passing on it, and the full suite passing.
+- The environment check rejects an app started without NODE_ENV=test (tried with a development-mode server on
+  the same port), so a reused server with rate limits cannot silently break a parallel run.
+- The config validation rejects a port mismatch and a missing BASE_URL with readable messages.
+
+Trade-offs
+- Submodules need one extra step after cloning (git clone --recurse-submodules, or npm run sut:setup, which
+  initialises it anyway). The README will say so in the quick start.
+- The app runs directly on the host's Node, not in a container, so the runtime is whatever Node version the
+  machine has (enforced to >= 22.18). Using the app's Docker image would give stricter isolation, but the image is
+  two versions behind and would make Docker a requirement.
+- Each local run resets the database of the instance it uses; RESET_DB=false switches that off for shared
+  environments.

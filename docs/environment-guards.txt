@@ -1,0 +1,47 @@
+10. Environment guards
+
+What is implemented
+- Configuration is validated before anything runs (config/env.ts):
+  - TEST_ENV selects config/environments/<env>.env; a git-ignored <env>.local.env and the shell override it.
+    Env files are resolved relative to config/env.ts, so running from a subfolder or an IDE finds them too.
+  - Every variable is parsed with zod: flags must be exactly true/false, BASE_URL must be a URL, ports must be
+    numbers. A bad value stops the run with a readable message, for example:
+      Invalid test environment "local":
+      ✖ Invalid URL
+        → at BASE_URL
+  - Cross-field rules catch combinations that would fail later in confusing ways: BASE_URL must use SUT_PORT when
+    Playwright starts the app (otherwise tests hit a different server than the one started), and BASE_URL is
+    required when it does not (START_SUT=false).
+  - RUN_ID and FAKER_SEED are generated once in the runner process and inherited by every worker, so the whole
+    run shares one id and one seed.
+- The setup project checks the environment before any API or E2E test, in a fixed serial order:
+  1. Rate-limit guard: reads the RateLimit-Limit header from the app. A Rolnopol started with npm start allows
+     100 API calls per 30 s per IP, and parallel workers exhaust that in seconds, so every later test would fail
+     with a 429. The guard stops the run instead, with the fix in the message ("start it with NODE_ENV=test or
+     set SYNTHETIC_TOKEN").
+  2. Database reset: wipes every table, so it runs once per app instance, and only when RESET_DB is on.
+  3. Core API smoke check (see the visual gate note): register, sign in, profile, account.
+  Serial mode means a failure stops what follows: a failed guard skips the reset, so the run can never wipe the
+  data of whatever server happened to be listening on that port.
+- For shared environments: RESET_DB=false switches the reset off, and SYNTHETIC_TOKEN lets the suite pass the
+  app's general rate limiter (sent only on the app's own API calls, never to third parties).
+
+Why
+- The most expensive test failures are the ones that turn out to be the environment: a wrong URL, a reused dev
+  server, a half-configured CI variable. Each guard turns one of those into a single clear message at the start
+  instead of a wall of unrelated red tests.
+- The reset endpoint is destructive by design. A test framework that can be pointed at other environments must
+  make it impossible to call that endpoint by accident.
+
+How it was verified
+- A development-mode Rolnopol on the test port: the guard failed with its message and the reset reported
+  "did not run".
+- Invalid values (a non-URL BASE_URL, a port mismatch, START_SUT=false without a URL) each stopped the run with
+  their own message.
+- A run started from inside tests/ still loaded the right env files.
+
+Trade-offs
+- The rate-limit guard relies on the RateLimit-Limit header that Rolnopol sends; an app without that header
+  passes the guard (treated as "no limit").
+- The reset still affects whichever instance a local run uses; that is the intended behaviour for a dedicated
+  test instance and is switched off with RESET_DB=false for anything shared.

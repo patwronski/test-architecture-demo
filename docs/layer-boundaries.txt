@@ -1,0 +1,48 @@
+7. Enforced layer boundaries
+
+What is implemented
+- The framework has layers with one-way dependencies:
+
+    tests -> fixtures -> data -> api -> config
+                      -> ui
+                      -> mocks -> api (contracts only)
+
+- Biome's noRestrictedImports rule (overrides in biome.json) turns that picture into a check that fails
+  npm run check, and so the pre-commit hook and the CI quality job:
+  - tests/**: test and expect come only from @fixtures (Playwright types may still be imported), and imports
+    use the path aliases, never relative paths into src/
+  - config/**: no framework code at all
+  - src/api/**: depends on configuration only, never on data, ui, mocks or fixtures
+  - src/data/**: built on the API layer only, never on ui, mocks or fixtures
+  - src/ui/**: page objects and components know only the UI: no api, data, mocks, fixtures or config
+  - src/mocks/**: built on the API contracts only, never on data, ui or fixtures
+- Each rule has its own message, so a violation explains itself (for example
+  "The API layer only depends on configuration.").
+- Rules cover both alias imports (@ui/...) and relative ones (../../ui/...), so a boundary cannot be bypassed
+  with a relative path.
+- The setup project was exempt while it imported @playwright/test directly; once it moved to @fixtures, the
+  exemption was removed, so every test file follows the same rule.
+
+Why
+- The brief asks for separated layers, reusable components and a scalable solution. A layered structure that
+  only exists in a README erodes the first time someone under time pressure imports a page object into an API
+  client. Enforcing it makes "scalable" concrete: the structure keeps holding as more people add tests.
+- Concrete consequences of the rules:
+  - every test gets the same fixtures (seeded data, isolation, mocks), because nothing can bypass @fixtures
+  - page objects stay reusable across E2E, mocked and visual tests, because they cannot reach into test data or
+    the API
+  - mocks cannot drift from the API, because they may only depend on the API contracts
+- It also gives the ADRs something verifiable to point at: the architecture is enforced, not just described.
+
+How it was verified
+- Violations were planted in each guarded layer (tests, config, api, ui), including relative-path workarounds.
+  Every one was reported with its message; the files were removed afterwards.
+- The rule for tests was narrowed after it caught a legitimate type import (Locator): it now restricts only the
+  test and expect names, so Playwright types remain usable.
+- npm run check passes on the current code with all rules active.
+
+Trade-offs
+- The rules are expressed as import patterns per folder, so a new layer needs a new override entry. That is a
+  few lines, and the README's "how to add a layer" section will say so.
+- Biome checks imports, not runtime behaviour; a layer could still be bypassed through a value passed in at
+  runtime. Fixtures are the one place that wires layers together, which is where that is intended.

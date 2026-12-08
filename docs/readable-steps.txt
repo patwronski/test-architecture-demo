@@ -1,0 +1,44 @@
+11. Readable reports through named steps
+
+What is implemented
+- A @step decorator (src/support/step.ts) on page object and component actions. It wraps the method in a
+  Playwright test.step named after the class and method, turned into words: LoginForm.signIn becomes
+  "LoginForm: sign in", OfferCard.buy becomes "OfferCard: buy". It uses standard TypeScript decorators, which
+  Playwright's transpiler supports.
+- Data helpers are steps with business titles: users.create({ balance: 300 }) reports "create user with 300 ROL",
+  listAnimalForSale(seller, 99.5) reports "list an animal for 99.5 ROL", app.open(MarketplacePage) reports
+  "open /marketplace.html".
+- All of these are boxed steps ({ box: true }): when one fails, the error points at the line in the test that
+  called it, not at a line deep inside the page object or the API layer, and the report says which step failed.
+  A failure while creating test data is therefore reported as data setup, not as a failure of the behaviour
+  under test.
+- Tests add test.step only for business checkpoints, for example "animal changes owner", "money moves between
+  accounts", "purchase is recorded by the backend".
+- The result, as it appears in the Playwright and Allure reports for the marketplace purchase test:
+    create user
+    create user with 300 ROL
+    list an animal for 99.5 ROL
+    open /marketplace.html
+    OfferList: find
+    OfferCard: buy
+    ConfirmationModal: confirm
+    purchase is recorded by the backend
+
+Why
+- The report is the first thing a reviewer, a developer or a product owner opens. A list of raw clicks and
+  locators says what the test did mechanically; named steps say what the user did, so a failure can be
+  understood without opening the code.
+- Deriving names from class and method names means nobody writes step strings by hand in page objects, so
+  steps cannot drift from the code they describe.
+- Boxing keeps failure locations useful: "OfferCard: buy failed at marketplace-purchase.spec.ts:16" is
+  actionable; a stack frame inside offer-list.ts usually is not.
+
+How it was verified
+- The step tree of the purchase test was read back from the JSON reporter and matches the list above.
+- The same steps render in the Allure report (checked in the browser), with timings per step.
+
+Trade-offs
+- Step names are only as good as the method names; a method called doStuff reports "X: do stuff". The code style
+  rules (plain domain names) are what keep this readable.
+- Assertions appear as Playwright's own "Expect ..." entries between the named steps; they are kept, because
+  they show exactly what was checked.

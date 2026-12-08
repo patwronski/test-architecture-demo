@@ -1,0 +1,50 @@
+8. API contract checks with zod
+
+What is implemented
+- Every API call goes through one thin wrapper around Playwright's request context (src/api/http.ts). It adds
+  the auth token (and the synthetic token when configured), and returns an ApiResponse that is checked at two
+  levels:
+  1. The envelope, for every response, error responses included. Rolnopol wraps every payload as
+     { success: true, data } or { success: false, error }. This is checked as a zod discriminated union, and
+     "success" must agree with the HTTP status. A body that is not JSON (an HTML 502 from a proxy, say) fails
+     with the endpoint, the status and the first 500 characters of the body, instead of "Unexpected token <".
+  2. The payload, when a test asks for it with .data(). It is parsed with the endpoint's zod schema; a mismatch
+     fails with a field-by-field message (z.prettifyError), for example:
+       GET /api/v1/financial/account does not match its contract:
+       ✖ Invalid input: expected number, received string
+         → at account.balance
+- Schemas live in src/api/schemas (user, financial, farm, app). Response wrappers such as { account } are
+  unwrapped with zod transforms, so tests get the account itself.
+- TypeScript types are inferred from the same schemas (z.infer), so the types and the runtime checks cannot
+  disagree.
+- Every call returns an ApiCall that reads naturally in both styles:
+    const response = await farmer.api.financial.addTransaction(expense(40.01));  // status and error
+    const account = await farmer.api.financial.account().data();                  // parsed payload
+- The same schemas validate mocked responses: ApiMocker.respond(path, schema, data) parses the payload before
+  serving it, so a mock cannot describe a response the real API would never send.
+- Error checks use the app's exact messages (response.error), never loose substrings.
+
+Why
+- Status codes alone do not prove an API works: a 200 with a renamed field, a string instead of a number or a
+  missing balance would break the frontend while passing a status check. Validating every payload turns every
+  functional test into a contract test as well, at no extra cost.
+- Readable contract failures matter: a reviewer should see which field broke, not a stack trace.
+- Sharing schemas between API tests and mocks closes the most common hole in frontend tests on mocks: mocks
+  quietly drifting away from the real API.
+- Checking the envelope on error responses caught a real inconsistency during development (offer creation
+  answers 200 although the OpenAPI spec documents 201), which is now pinned as a known bug.
+
+How it was verified
+- The suite exercises every schema against the running app (19 API tests plus the API seeding in E2E tests).
+- Mocked tests parse every payload, so the 8 mocked tests and the 10 visual targets also exercise the schemas.
+
+Trade-offs
+- Schemas are hand-written rather than generated from the app's own OpenAPI file
+  (app/rolnopol/public/schema/openapi.v1.json). Hand-written schemas stay small and readable, and cover only the
+  endpoints the suite uses; the OpenAPI file also documents behaviour the app does not follow (201 vs 200,
+  401 vs 403), so generated schemas would encode the documentation, not the observed contract. Generating
+  schemas from OpenAPI and comparing them with the observed behaviour is a natural next step.
+- Objects are not strict: extra fields are allowed, so additive API changes do not break the suite. Removed or
+  retyped fields do.
+- Error responses are checked for the envelope only, not with a per-endpoint error schema; the exact error
+  message is asserted in the tests instead.

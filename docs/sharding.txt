@@ -1,0 +1,34 @@
+1. Sharding
+
+What is implemented
+- In CI the UI suites (E2E + mocked) are split across 2 parallel jobs with --shard=1/2 and --shard=2/2
+  (the "ui" job in .github/workflows/ci.yml). The total comes from the matrix size (strategy.job-total),
+  so changing the shard count is a one-line edit to the matrix.
+- Each shard starts its own Rolnopol from the pinned submodule through Playwright's webServer, and runs
+  the setup project on its own instance: the rate-limit check, then the database reset.
+- Each shard saves its results under its own file name (report-ui-1.zip, report-ui-2.zip). The "report"
+  job merges every shard and the other jobs into one Playwright report and one Allure report.
+- The API tests are not sharded: there are 19 of them and they take about 1.3 s, so they get their own job
+  alongside the visual gate.
+- A shard that receives only mocked tests doesn't touch the database at all, because mocked tests don't
+  depend on the setup project. Today the split is 10 / 7: shard 1 gets 8 tests plus the database setup,
+  shard 2 gets 7 mocked tests with no database setup.
+
+Why
+- Sharding was requested explicitly, and it is how a suite scales horizontally once one machine is not enough.
+- A shared app instance would break isolation. Rolnopol keeps its data in JSON files and its reset endpoint
+  wipes everything, so if shards shared one instance, one shard's reset would wipe data another shard's
+  tests were using. With one instance per shard nothing is shared, which is why the setup project runs on
+  every shard that needs it (checked with --shard listings).
+- Merging matters because separate per-shard reports are useless to a reviewer.
+
+How it was verified
+- --shard=i/N listings locally: tests split evenly, setup included in every shard that needs it.
+- A local rehearsal of the CI jobs with separate blob reports, merged into one report: 58 results, 0 failures.
+- Not yet verified: a real GitHub Actions run, which needs a push.
+
+Trade-off and decision
+- Each shard spends roughly a minute on setup (npm ci + installing the app) and only seconds on tests.
+  The first version used 4 shards; for a UI suite of about 15 tests that was more than needed, so it was
+  reduced to 2. That still shows the mechanism (two independent instances, one merged report) without
+  paying setup cost four times on every push. When the suite grows, the matrix gets more entries.

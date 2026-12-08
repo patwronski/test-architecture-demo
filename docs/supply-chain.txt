@@ -1,0 +1,47 @@
+6. Supply chain and dependency hygiene
+
+What is implemented
+- GitHub Actions pinned to commit SHAs: every third-party action (checkout, setup-node, upload/download-artifact,
+  configure-pages, upload-pages-artifact, deploy-pages) is referenced by a full commit SHA, with its version in a
+  comment (for example actions/checkout@3d3c42e... # v7.0.1). A tag like @v7 can be moved by whoever controls
+  the action's repository; a SHA cannot.
+- Dependabot (.github/dependabot.yml) updates both ecosystems weekly:
+  - npm, grouped into "playwright" (@playwright/test and allure*, which must move together) and "tooling"
+    (everything else), so updates arrive as a few reviewable pull requests rather than a flood
+  - github-actions, including the two composite actions in .github/actions/, so the SHA pins do not go stale
+- A Playwright image guard in the quality job: CI runs browser jobs in mcr.microsoft.com/playwright:v1.65.2-noble.
+  Dependabot bumps @playwright/test but cannot bump image tags inside workflows, and a mismatch between the
+  installed Playwright and the image's browsers breaks runs in confusing ways. The guard fails the quality job
+  with a pointed error naming the workflow file when they differ.
+- Exact versions everywhere: every dependency is pinned exactly (save-exact in .npmrc), installs use
+  npm ci from the committed lockfile, and engine-strict enforces Node >= 22.18 (.nvmrc, engines).
+- 0 npm vulnerabilities: the allure package pulled in 6 moderate advisories through glob/minimatch. A scoped
+  override (overrides.allure.glob = 15.0.3) moves only allure's copy to the patched release, with the same API,
+  instead of accepting the advisories or downgrading Allure.
+- The application under test is installed with npm ci --ignore-scripts: Rolnopol boots without its install
+  scripts, so third-party code nobody reviewed never runs on a developer machine or in CI.
+- Least-privilege workflow permissions: the CI workflow defaults to contents: read; only the Pages job gets
+  pages: write and id-token: write, and only the manual baseline workflow gets contents: write.
+- Secrets never reach the browser broadly: the optional SYNTHETIC_TOKEN is added only to the API client's calls
+  and to same-origin /api requests from the page, never as a browser-wide header (the app loads Font Awesome from
+  cdnjs, which would otherwise receive it).
+
+Why
+- A test framework runs with access to CI secrets, tokens and the deployment pipeline, which makes it a
+  supply-chain target like any other code. Pinning, automated updates and least privilege are standard
+  expectations for code that runs in CI at a security-conscious company.
+- Each measure here addresses a concrete, observed risk: movable action tags, image/package drift, real
+  advisories in the dependency tree, unreviewed install scripts in the app, and a token that would have leaked
+  to a CDN.
+
+How it was verified
+- Action SHAs were resolved from each action's latest release (gh api) at the time of writing.
+- The image guard passes on the installed version and fails with the expected error on a mismatch (1.66.0).
+- npm audit reports 0 vulnerabilities after the override; the Allure report still builds.
+- Rolnopol starts and the full suite passes with --ignore-scripts.
+- Not verified yet: Dependabot itself, which only runs once the repository is on GitHub.
+
+Trade-offs
+- SHA pins are harder to read than tags; the version comment and Dependabot make up for it.
+- The glob override is a deliberate exception that has to be removed once allure ships a patched glob itself;
+  Dependabot's allure updates are the moment to check it.

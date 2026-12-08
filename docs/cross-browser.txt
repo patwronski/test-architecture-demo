@@ -1,0 +1,29 @@
+3. Cross-browser testing
+
+What is implemented
+- By default every run uses Chromium only: locally, on pull requests and on pushes to main.
+- With CROSS_BROWSER=true the config adds e2e-firefox, e2e-webkit, mocked-firefox and mocked-webkit
+  (npm run test:cross-browser locally).
+- In CI it switches on automatically for the nightly run (03:00 cron), or on request through a checkbox on the
+  manual workflow run. Those extra projects then get spread across the same 2 UI shards.
+- The visual gate stays Chromium-only in every mode: one baseline per target is enough to catch a broken UI,
+  and per-browser screenshots would triple the baselines to maintain.
+- The API project never runs per browser, since it uses no browser.
+
+Why
+- Users run Firefox and Safari, and the app's frontend is plain JS, so engine differences (form validation,
+  date and number formatting, layout) are realistic risks.
+- Three browsers on every pull request would triple the UI suite's time and cost for little extra signal per
+  change. A nightly run catches engine-specific breakage within a day, which is the usual split.
+- It is a config switch, so the same tests and page objects run on every engine; there is no
+  browser-specific test code.
+
+How it was verified
+- The project list switches correctly with the flag (checked with --list).
+- Not yet run on Firefox or WebKit: those browsers are not installed locally (only Chromium), so passing on
+  them is not proven yet. Two likely weak spots:
+  - the login form-validation tests, because Firefox and WebKit handle native type=email validation differently
+  - the Polish number formats, which should be the same across engines but are unproven
+
+Trade-off
+- A WebKit-only bug surfaces up to a day late, in the nightly run, rather than on the pull request that caused it.
