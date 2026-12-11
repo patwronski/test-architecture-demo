@@ -1,0 +1,8 @@
+Future tasks:
+Agent guidelines. An AGENTS.md that turns the ADRs into rules an agent follows: tests use fixtures only, page objects have no assertions, every test creates its own users. npm run check already rejects code that breaks a layer boundary, so the linter also checks AI-written code.
+- Tests drafted with Playwright MCP. An agent explores a Rolnopol screen through Playwright MCP and drafts a test using the existing UI model and fixtures, not raw selectors. A person then reviews it like any other pull request.
+- Skills for repeated tasks. Short step-by-step instructions for common changes, such as "cover a new API endpoint" (schema → client → test → mock) or "add a component to the UI model". Each change then follows the same steps, whoever or whatever makes it.
+- Failure triage. When a run fails, an agent reads the Playwright trace and the Allure result. It then posts the likely cause in the run-tests issue, next to the report links that are already posted there.
+- Reports an agent can query. Run history kept in one place (for example Report Portal), with an MCP server in front of it. An agent can then answer "which tests became flaky this week?" and suggest fixes. This builds on the existing burn-in runs and knownBug().
+- Tests linked to requirements. Each test linked to a test case in a test management tool (for example Qase through its MCP server). An agent can then point out requirements with no test and draft the missing ones.
+- Measuring whether AI helps. Track a few numbers: how many agent-drafted tests are merged without changes, the flaky-test rate, and how long it takes to diagnose a failure. The AI work is then judged on results, not impressions.
