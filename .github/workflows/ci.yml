@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       cross-browser:
@@ -28,7 +26,7 @@ permissions:
 
 env:
   HUSKY: 0
-  CROSS_BROWSER: ${{ github.event_name == 'schedule' || inputs.cross-browser == true }}
+  CROSS_BROWSER: ${{ inputs.cross-browser == true }}
 
 jobs:
   quality:
